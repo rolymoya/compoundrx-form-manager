@@ -116,13 +116,57 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (Populated during roadmap creation) | | |
+| FOUND-01 | Phase 1 | Pending |
+| FOUND-02 | Phase 1 | Pending |
+| FOUND-03 | Phase 1 | Pending |
+| FOUND-04 | Phase 1 | Pending |
+| AUTH-01 | Phase 2 | Pending |
+| AUTH-02 | Phase 2 | Pending |
+| AUTH-03 | Phase 2 | Pending |
+| AUTH-04 | Phase 2 | Pending |
+| AUTH-05 | Phase 2 | Pending |
+| AUTH-06 | Phase 2 | Pending |
+| BLDR-01 | Phase 3 | Pending |
+| BLDR-02 | Phase 3 | Pending |
+| BLDR-03 | Phase 3 | Pending |
+| BLDR-04 | Phase 3 | Pending |
+| BLDR-05 | Phase 3 | Pending |
+| BLDR-06 | Phase 3 | Pending |
+| BLDR-07 | Phase 3 | Pending |
+| BLDR-08 | Phase 3 | Pending |
+| BLDR-09 | Phase 3 | Pending |
+| PDF-01 | Phase 4 | Pending |
+| PDF-02 | Phase 4 | Pending |
+| PDF-03 | Phase 4 | Pending |
+| PDF-04 | Phase 4 | Pending |
+| PDF-05 | Phase 4 | Pending |
+| FILL-01 | Phase 5 | Pending |
+| FILL-02 | Phase 5 | Pending |
+| FILL-03 | Phase 5 | Pending |
+| FILL-04 | Phase 5 | Pending |
+| FILL-05 | Phase 5 | Pending |
+| FILL-06 | Phase 5 | Pending |
+| PRX-07 | Phase 5 | Pending |
+| INFR-01 | Phase 5 | Pending |
+| INFR-02 | Phase 5 | Pending |
+| INFR-03 | Phase 5 | Pending |
+| INFR-04 | Phase 5 | Pending |
+| PRX-01 | Phase 6 | Pending |
+| PRX-02 | Phase 6 | Pending |
+| PRX-03 | Phase 6 | Pending |
+| PRX-04 | Phase 6 | Pending |
+| PRX-05 | Phase 6 | Pending |
+| PRX-06 | Phase 6 | Pending |
+| PRX-08 | Phase 6 | Pending |
+| DASH-01 | Phase 6 | Pending |
+| DASH-02 | Phase 6 | Pending |
+| DASH-03 | Phase 6 | Pending |
 
 **Coverage:**
-- v1 requirements: 35 total
-- Mapped to phases: 0
-- Unmapped: 35 ⚠️
+- v1 requirements: 45 total
+- Mapped to phases: 45
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-19*
-*Last updated: 2026-02-19 after initial definition*
+*Last updated: 2026-02-19 after roadmap creation*
