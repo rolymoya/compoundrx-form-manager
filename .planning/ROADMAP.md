@@ -30,7 +30,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Supabase migrations run cleanly and the `profiles`, `forms`, and `pdf_extractions` tables exist (no `submissions` table)
   3. Row-Level Security policies are active — a logged-in owner cannot read another owner's forms, and a prescriber cannot see draft forms
   4. The PDF storage bucket exists and rejects unauthenticated upload attempts
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 01-01-PLAN.md — Bootstrap Next.js 15 project with dependencies, Supabase client helpers, and middleware
+- [ ] 01-02-PLAN.md — Supabase migrations (schema, RLS, storage bucket) and TypeScript type generation
 
 ### Phase 2: Authentication
 **Goal**: Owners can sign up and log in, prescribers can log in via magic-link invite, and every route enforces role-based access.
@@ -99,7 +102,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/2 | Planning complete | - |
 | 2. Authentication | 0/TBD | Not started | - |
 | 3. Form Builder | 0/TBD | Not started | - |
 | 4. PDF Extraction | 0/TBD | Not started | - |
