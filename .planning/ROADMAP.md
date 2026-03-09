@@ -12,7 +12,7 @@ Six phases that progress from infrastructure to a fully integrated prescriber po
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Supabase schema, RLS, storage bucket, and project bootstrap
+- [x] **Phase 1: Foundation** - Supabase schema, RLS, storage bucket, and project bootstrap *(completed 2026-03-09)*
 - [ ] **Phase 2: Authentication** - Owner and prescriber auth with role-based access control
 - [ ] **Phase 3: Form Builder** - Drag-and-drop form builder with PioneerRx field mapping and publish gate
 - [ ] **Phase 4: PDF Extraction** - Claude-powered PDF-to-form extraction with mandatory owner review
@@ -102,7 +102,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/2 | Planning complete | - |
+| 1. Foundation | 2/2 | Complete | 2026-03-09 |
 | 2. Authentication | 0/TBD | Not started | - |
 | 3. Form Builder | 0/TBD | Not started | - |
 | 4. PDF Extraction | 0/TBD | Not started | - |

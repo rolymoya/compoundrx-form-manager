@@ -5,7 +5,7 @@
 See: .planning/PROJECT.md (updated 2026-02-19)
 
 **Core value:** Prescribers can fill out pharmacy-specific forms online and have the data arrive in PioneerRx without any manual operator intervention.
-**Current focus:** Phase 1 — Foundation
+**Current focus:** Phase 2 — Authentication
 
 ## Current Position
 
