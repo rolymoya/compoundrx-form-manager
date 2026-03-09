@@ -9,28 +9,28 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 
 ## Current Position
 
-Phase: 1 of 6 (Foundation)
-Plan: 1 of 2 in current phase
-Status: Executing
-Last activity: 2026-03-09 — Completed 01-01-PLAN.md (Project Bootstrap)
+Phase: 1 of 6 (Foundation) -- COMPLETE
+Plan: 2 of 2 in current phase (all complete)
+Status: Phase Complete
+Last activity: 2026-03-09 — Completed 01-02-PLAN.md (Supabase Database Setup)
 
-Progress: [█████░░░░░] 50%
+Progress: [██████████] 100% (Phase 1)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 4min
-- Total execution time: 0.07 hours
+- Total plans completed: 2
+- Average duration: 5.5min
+- Total execution time: 0.18 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 1 | 4min | 4min |
+| 01-foundation | 2 | 11min | 5.5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (4min)
+- Last 5 plans: 01-01 (4min), 01-02 (7min)
 - Trend: baseline
 
 *Updated after each plan completion*
@@ -47,6 +47,8 @@ Recent decisions affecting current work:
 - [Init]: Supabase BAA must be signed before real prescriber data is collected — verify plan tier before Phase 1 is marked complete
 - [01-01]: All source artifacts pre-existed in initial commit; plan execution verified correctness and installed runtime dependencies
 - [01-01]: Placeholder Supabase keys in .env.local (http://127.0.0.1:54321); Plan 02 will replace with real local values from supabase start
+- [01-02]: Local Supabase demo JWTs used for development; real keys only in production
+- [01-02]: RLS initPlan caching pattern established: wrap auth.uid() and current_user_role() in (SELECT ...) subqueries
 
 ### Pending Todos
 
@@ -60,5 +62,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-09
-Stopped at: Completed 01-01-PLAN.md (Project Bootstrap) — ready for 01-02-PLAN.md
+Stopped at: Completed 01-02-PLAN.md (Supabase Database Setup) — Phase 1 complete, ready for Phase 2
 Resume file: None
