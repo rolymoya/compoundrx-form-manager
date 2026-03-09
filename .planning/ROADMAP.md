@@ -36,15 +36,16 @@ Plans:
 - [ ] 01-02-PLAN.md — Supabase migrations (schema, RLS, storage bucket) and TypeScript type generation
 
 ### Phase 2: Authentication
-**Goal**: Owners can sign up and log in, prescribers can log in via magic-link invite, and every route enforces role-based access.
+**Goal**: Owners can sign up and log in, prescribers can register via magic-link invite (creating a password and providing pharmacy info), and every route enforces role-based access. Company is notified by email on new prescriber registration.
 **Depends on**: Phase 1
-**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06, AUTH-07
 **Success Criteria** (what must be TRUE):
   1. Owner can create an account with email and password and immediately access the owner area
   2. Owner can invite a prescriber by entering their email, and the prescriber receives a working magic-link
-  3. Prescriber clicks the magic-link and lands in the prescriber area without ever setting a password
+  3. Prescriber clicks the magic-link and lands on a registration page where they create a password and enter pharmacy info (name, address, phone, NPI)
   4. Visiting an owner-only route as a prescriber (or logged-out user) redirects to the correct page
   5. Refreshing the browser does not log the user out
+  6. Company receives an email notification with prescriber and pharmacy details upon registration
 **Plans**: TBD
 
 ### Phase 3: Form Builder

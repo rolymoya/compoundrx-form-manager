@@ -18,10 +18,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **AUTH-01**: Owner can sign up and log in with email and password
 - [ ] **AUTH-02**: Owner can invite prescriber by email (magic-link via Supabase)
-- [ ] **AUTH-03**: Prescriber can log in via magic-link (no password creation required)
+- [ ] **AUTH-03**: Prescriber clicks magic-link and lands on a registration page where they create an email/password login and provide pharmacy info (pharmacy name, address, phone, NPI number)
 - [ ] **AUTH-04**: Middleware enforces role-based route access (owner routes blocked for prescribers, vice versa)
 - [ ] **AUTH-05**: User session persists across browser refresh via secure HTTP-only cookie
 - [ ] **AUTH-06**: handle_new_user trigger creates profiles row with correct role on first login
+- [ ] **AUTH-07**: On prescriber registration completion, an email notification with prescriber and pharmacy details is sent to the company via edge function
 
 ### Form Builder
 
@@ -126,6 +127,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | AUTH-04 | Phase 2 | Pending |
 | AUTH-05 | Phase 2 | Pending |
 | AUTH-06 | Phase 2 | Pending |
+| AUTH-07 | Phase 2 | Pending |
 | BLDR-01 | Phase 3 | Pending |
 | BLDR-02 | Phase 3 | Pending |
 | BLDR-03 | Phase 3 | Pending |
@@ -163,8 +165,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | DASH-03 | Phase 6 | Pending |
 
 **Coverage:**
-- v1 requirements: 45 total
-- Mapped to phases: 45
+- v1 requirements: 46 total
+- Mapped to phases: 46
 - Unmapped: 0
 
 ---

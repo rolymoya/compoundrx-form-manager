@@ -57,6 +57,8 @@ Prescribers can fill out pharmacy-specific forms online and have the data arrive
 | Claude for PDF extraction | Handles complex/varied PDF layouts better than traditional OCR | — Pending |
 | Supabase for backend | Auth, DB, storage, edge functions, realtime in one platform | — Pending |
 | Edge functions for external APIs | Isolate Claude and PioneerRx calls from main app | — Pending |
+| Prescriber registration flow | Magic-link → registration page (create password + pharmacy info) instead of passwordless | — Pending |
+| Company notification on signup | Email prescriber + pharmacy details to company on registration via edge function | — Pending |
 
 ---
 *Last updated: 2026-02-19 after initialization*
