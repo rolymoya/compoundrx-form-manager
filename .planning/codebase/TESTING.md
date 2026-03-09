@@ -220,7 +220,7 @@ export const mockForm = (overrides?: Partial<Form>): Form => ({
 ## Coverage
 
 **Requirements:**
-- Target 70%+ line coverage for critical paths (forms, submissions, auth)
+- Target 70%+ line coverage for critical paths (forms, auth, PioneerRx integration)
 - 100% coverage not required; focus on important logic
 - Skip coverage for configuration files and UI-only components
 

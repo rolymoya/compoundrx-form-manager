@@ -6,27 +6,27 @@
 
 **Files:**
 - Components: PascalCase with `.tsx` extension (e.g., `FormBuilder.tsx`, `FieldPalette.tsx`)
-- Hooks: camelCase with `use` prefix and `.ts` extension (e.g., `useFormBuilder.ts`, `useFormDraft.ts`)
+- Hooks: camelCase with `use` prefix and `.ts` extension (e.g., `useFormBuilder.ts`, `useExtractionPoller.ts`)
 - Types: PascalCase in `.ts` files under `src/types/` (e.g., `form-schema.ts`, `pioneerrx.ts`)
 - Utilities/Helpers: camelCase in `.ts` files under `src/lib/` (e.g., `utils.ts`)
-- Server Actions: camelCase with `.ts` extension grouped in `src/actions/` (e.g., `forms.ts`, `submissions.ts`)
+- Server Actions: camelCase with `.ts` extension grouped in `src/actions/` (e.g., `forms.ts`, `prescribers.ts`)
 - Routes: kebab-case directories for dynamic segments using bracket syntax (e.g., `[formId]`, `[id]`)
 
 **Functions:**
 - Components: PascalCase function names matching the filename
 - Hooks: camelCase starting with `use` prefix
 - Utilities: camelCase descriptive names
-- Server Actions: camelCase descriptive action names (e.g., `createForm`, `submitSubmission`, `saveDraftSubmission`)
+- Server Actions: camelCase descriptive action names (e.g., `createForm`, `publishForm`, `invitePrescriber`)
 - Event handlers: camelCase starting with `on` or `handle` (e.g., `onDragEnd`, `handleSubmit`)
 
 **Variables:**
 - Boolean flags: prefix with `is`, `has`, `can`, `should` (e.g., `isValid`, `hasError`, `isDirty`)
-- Arrays/lists: plural nouns (e.g., `fields`, `options`, `submissions`)
+- Arrays/lists: plural nouns (e.g., `fields`, `options`, `forms`)
 - Object dictionaries: descriptive nouns (e.g., `fieldMap`, `config`, `metadata`)
 - React state variables: descriptive nouns for state, with setter function named `set{StateName}` (e.g., `selectedFieldId`, `setSelectedFieldId`)
 
 **Types:**
-- Interfaces: PascalCase with optional `I` prefix discouraged; prefer bare interface names (e.g., `FormField`, `FormSchema`, `Submission`)
+- Interfaces: PascalCase with optional `I` prefix discouraged; prefer bare interface names (e.g., `FormField`, `FormSchema`, `Profile`)
 - Type aliases: PascalCase (e.g., `FieldType`, `FormStatus`)
 - Enums: PascalCase with UPPERCASE values (e.g., `enum RoleType { OWNER = 'owner', PRESCRIBER = 'prescriber' }`)
 - Branded types for database IDs: use `UUID` types from `@types/` with descriptive names (e.g., `FormId`, `UserId`)
@@ -141,14 +141,13 @@ async function processExtraction(extractionId: string) {
 **Example JSDoc:**
 ```typescript
 /**
- * Submits a filled form to PioneerRx pharmacy management system.
- * Maps submission data to PioneerRx field names using pioneer_mapping from form schema.
+ * Publishes a form, making it available for prescribers to fill out.
+ * Validates form schema completeness before publishing.
  *
- * @param submissionId - UUID of the submission record
+ * @param formId - UUID of the form record
  * @returns Promise resolving to { data } or { error: string }
- * @throws Will retry up to 3 times on network errors before failing
  */
-export async function submitSubmission(submissionId: string) {
+export async function publishForm(formId: string) {
   // implementation
 }
 ```
@@ -326,14 +325,12 @@ src/components/
 │   ├── builder/            # FormBuilder, FieldPalette, FormCanvas, FieldSettingsPanel, PioneerRxMapper
 │   ├── renderer/           # FormRenderer, FieldRenderer, then subdirectory fields/
 │   └── upload/             # PdfUploader, ExtractionProgress, FieldReviewEditor
-└── submissions/            # SubmissionTable, SubmissionDetail
 ```
 
 **Actions directory structure:**
 ```
 src/actions/
 ├── forms.ts               # createForm, updateForm, publishForm, archiveForm
-├── submissions.ts         # saveSubmission, submitSubmission
 └── prescribers.ts         # invitePrescriber
 ```
 
@@ -341,7 +338,6 @@ src/actions/
 ```
 src/hooks/
 ├── useFormBuilder.ts
-├── useFormDraft.ts
 └── useExtractionPoller.ts
 ```
 

@@ -16,15 +16,15 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 **Files affected:**
 - `supabase/functions/submit-to-pioneerrx/index.ts` (planned)
-- `src/actions/submissions.ts` (planned)
 
 **Current state:**
-- Submission status transitions to `'sent_to_pioneer'` without actual delivery verification
+- Edge function returns mock success without actual delivery verification
 - No retry logic when credentials become available
 - Prescribers may not realize submissions are not reaching the pharmacy system
+- Since form data is not persisted, failed submissions cannot be retried from server side
 
 **Impact:**
-- Risk of data loss if submissions marked as "sent" are never actually transmitted
+- Data loss if form data sent to stub but never actually transmitted (prescriber believes it succeeded)
 - Testing and validation delayed until real API credentials obtained
 - No error handling for API failures that will need to be built later
 
@@ -129,37 +129,32 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 **Files affected:**
 - `forms.schema` (JSONB) and `forms.version` (INTEGER)
-- `submissions.form_schema_snapshot` (audit trail, but one-way)
 
 **Current behavior:**
 - When owner edits form, old version lost (overwrite)
-- Submissions store snapshot, but can't revert published form to previous version
 - No history/audit trail of form changes
 
 **Impact:**
 - Accidental form edits cannot be undone
-- Cannot tell what a prescriber filled out against what form version
 - Compliance issues: pharmacy regulations may require form history
 
 **Fix approach:**
 1. Create `form_versions` table: `id, form_id, version_num, schema, created_at, created_by`
 2. On form update, insert row into form_versions instead of overwriting
 3. Implement form rollback: owner can select historical version to reactivate
-4. Update submissions to include form_version reference
-5. Add form history view in owner dashboard
+4. Add form history view in owner dashboard
 
 ---
 
-### 6. No Idempotency Key for PioneerRx Submission
+### 6. No Idempotency Protection for PioneerRx Submission
 
 **Issue:** `submit-to-pioneerrx` edge function lacks idempotency protection.
 
 **Files affected:**
 - `supabase/functions/submit-to-pioneerrx/index.ts` (planned)
-- `src/actions/submissions.ts` (planned)
 
 **Risk:**
-- If edge function retries or is invoked twice, submission sent to PioneerRx twice
+- If edge function retries or prescriber double-clicks submit, data sent to PioneerRx twice
 - PioneerRx may create duplicate prescriptions
 - No way to guarantee exactly-once delivery
 
@@ -169,10 +164,10 @@ This is a pre-implementation project (architecture and planning phase complete, 
 - PioneerRx may reject duplicates, failing valid submission
 
 **Fix approach:**
-1. Generate idempotency key from `submissionId` (stable)
+1. Generate client-side idempotency key (UUID) on form submit, include in edge function request
 2. Include idempotency key in PioneerRx request headers
-3. Store idempotency key + response mapping in submissions table
-4. Before submission, check if already sent with this key
+3. Disable submit button after first click to prevent double-submission
+4. Edge function checks PioneerRx response for duplicate indicators
 5. Document that PioneerRx API must support idempotency key handling
 
 ---
@@ -205,29 +200,7 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 ---
 
-### 8. Auto-Save Conflict Not Handled (useFormDraft Race Condition)
-
-**Issue:** Prescriber form auto-save is debounced 2s, but concurrent edits from multiple browser tabs not handled.
-
-**Files affected:**
-- `src/hooks/useFormDraft.ts` (planned)
-- `src/components/forms/renderer/SubmitBar.tsx` (planned)
-
-**Risk:**
-- If prescriber has form open in two tabs, both auto-save concurrently
-- Last write wins, silently overwriting earlier tab's changes
-- User expects form state to be merged, not replaced
-
-**Impact:**
-- Data loss for prescriber (unnoticed)
-- Confusion when data from other tab disappears after switching back
-
-**Fix approach:**
-1. Implement optimistic locking: submissions table adds `lock_version` field (INTEGER)
-2. On auto-save, include current `lock_version` in request
-3. On conflict (version mismatch), merge changes client-side or show conflict dialog
-4. Store edits with `locked_by_session_id` to detect stale locks
-5. Or simpler: disable editing in other tabs if one tab has unsaved changes (broadcast via Realtime)
+### 8. (Removed — no longer applicable with stateless submission model)
 
 ---
 
@@ -258,9 +231,9 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 ---
 
-### 10. No Audit Trail for Form/Submission Changes
+### 10. No Audit Trail for Form Changes
 
-**Issue:** No record of who changed what and when in forms or submissions.
+**Issue:** No record of who changed what and when in forms.
 
 **Files affected:**
 - Database schema (no audit tables planned)
@@ -271,12 +244,13 @@ This is a pre-implementation project (architecture and planning phase complete, 
 - Compliance (pharmacy likely requires audit logs)
 - Impossible to answer "who removed this field from the form?"
 
+**Note:** Form submission data is intentionally not stored (security decision). Audit trail for submissions relies on PioneerRx's own logging. Only form configuration changes need local audit tracking.
+
 **Fix approach:**
 1. Create `form_changes` table: `id, form_id, changed_by, change_type, old_value, new_value, created_at`
-2. Create `submission_changes` table: track submission status transitions
-3. Add audit logging trigger in Supabase for all form/submission updates
-4. Store user ID in `created_by` / `updated_by` columns
-5. Add audit log viewer in owner dashboard
+2. Add audit logging trigger in Supabase for form updates
+3. Store user ID in `created_by` / `updated_by` columns
+4. Add audit log viewer in owner dashboard
 
 ---
 
@@ -337,25 +311,25 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 ### 13. No Rate Limiting on Prescriber Form Submission
 
-**Issue:** Prescriber can submit same form unlimited times.
+**Issue:** Prescriber can invoke `submit-to-pioneerrx` edge function unlimited times.
 
 **Files affected:**
-- `src/actions/submissions.ts` (submitSubmission, planned)
+- `supabase/functions/submit-to-pioneerrx/index.ts` (planned)
 
 **Risk:**
-- Spammy submissions to PioneerRx
+- Spammy submissions to PioneerRx (no submissions table to deduplicate against)
 - Duplicate prescriptions sent to pharmacy
-- No DoS protection
+- No DoS protection on edge function
 
 **Impact:**
 - Pharmacy system flooded with duplicates
-- Manual cleanup required
+- No local record to detect duplicates (stateless model)
 
 **Fix approach:**
-1. Add submission rate limiting: 1 per form per prescriber per hour (configurable)
-2. Add duplicate detection: warn if submitting same form within 5 minutes
-3. Add soft validation: require confirmation if submitting duplicate
-4. Log submission timestamps for audit
+1. Client-side: disable submit button after click, show confirmation dialog before submit
+2. Edge function: implement rate limiting per authenticated user (e.g., 1 per form per 5 minutes)
+3. Include client-generated idempotency key in request (see #6)
+4. Edge function logs submission attempts for monitoring (without storing patient data)
 
 ---
 
@@ -386,34 +360,7 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 ## Performance Bottlenecks
 
-### 15. Large Form Schema Stored as JSONB in submissions
-
-**Issue:** Full `form_schema_snapshot` stored in every submission record.
-
-**Files affected:**
-- `submissions.form_schema_snapshot` (JSONB)
-- Database storage
-
-**Problem:**
-- Large JSONB (especially with 100+ fields) duplicated for each submission
-- Query performance on submissions table degrades with schema bloat
-- Storage usage multiplies (N submissions × schema size)
-
-**Example:**
-- Form with 50 fields: ~10KB schema
-- 10,000 submissions: 100MB just for schemas
-
-**Impact:**
-- Slow queries on submissions table
-- High storage costs
-- Difficult pagination/filtering
-
-**Fix approach:**
-1. Keep snapshot (good for audit trail), but index forms table separately
-2. Add `form_id` + `form_version` index for fast lookups
-3. Store schema version reference instead of full copy (lazy load if needed)
-4. Archive old submissions to separate table after 1 year
-5. Add compression for schema snapshot if >5KB
+### 15. (Removed — no submissions table; form data is not persisted)
 
 ---
 
@@ -425,26 +372,20 @@ This is a pre-implementation project (architecture and planning phase complete, 
 - `supabase/migrations/00001_initial_schema.sql` (planned)
 
 **Likely slow queries:**
-- `SELECT * FROM submissions WHERE prescriber_id = ?` (owner viewing prescriber's submissions)
-- `SELECT * FROM submissions WHERE form_id = ?` (owner viewing form submissions)
 - `SELECT * FROM forms WHERE owner_id = ?` (owner listing forms)
 - `SELECT * FROM forms WHERE status = 'active'` (prescriber browsing forms)
 
 **Impact:**
-- Full table scans on submissions/forms (slow as data grows)
-- UI hangs on form/submission list pages
+- Full table scans on forms (slow as data grows)
+- UI hangs on form list pages
 - Database CPU spikes
 
 **Fix approach:**
 1. Add indexes:
    - `forms(owner_id)` for owner form list
    - `forms(status)` for prescriber browse
-   - `submissions(form_id)` for form submissions view
-   - `submissions(prescriber_id)` for prescriber history
-   - `submissions(status)` for status filtering
    - `pdf_extractions(form_id)` for extraction lookup
-2. Add composite index: `submissions(form_id, created_at DESC)` for pagination
-3. Monitor slow query logs post-launch
+2. Monitor slow query logs post-launch
 
 ---
 
@@ -452,28 +393,29 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 ### 17. No Error Boundary for Form Submission Failures
 
-**Issue:** If submitSubmission Server Action fails, prescriber has no clear error message or recovery path.
+**Issue:** If `submit-to-pioneerrx` edge function fails, prescriber has no clear error message or recovery path. Since form data is not persisted, the prescriber's entered data could be lost.
 
 **Files affected:**
-- `src/actions/submissions.ts` (planned)
+- `supabase/functions/submit-to-pioneerrx/index.ts` (planned)
 - `src/components/forms/renderer/SubmitBar.tsx` (planned)
 
 **Risk:**
-- Network error during submit: prescriber sees generic error, unsure if form saved
-- PioneerRx API unreachable: silent failure, form marked as submitted but not delivered
-- Timeout: prescriber retries, creating duplicate submission
+- Network error during submit: prescriber sees generic error, form data only in client memory
+- PioneerRx API unreachable: form data not delivered and not saved anywhere
+- Timeout: prescriber retries, but if they navigated away, data is gone
 
 **Impact:**
-- Data loss (prescriber thinks form submitted, but it wasn't)
-- Duplicate submissions
+- Data loss (prescriber must re-enter entire form if submission fails and they navigate away)
+- No retry mechanism (stateless model means no server-side queue)
 - No audit trail of what went wrong
 
 **Fix approach:**
-1. Add explicit error types: NetworkError, ValidationError, QuotaExceeded, PioneerRxError, etc.
-2. Show specific error message to user: "PioneerRx API unreachable. Your form is saved and will be retried."
-3. Implement retry mechanism: if PioneerRx fails, queue for later retry
-4. Add error logging: log all submission failures with error type + message
-5. Show "Contact support" link with error code for debugging
+1. Add explicit error types: NetworkError, ValidationError, PioneerRxError, etc.
+2. On failure, keep form data in client state so prescriber can retry without re-entering
+3. Show specific error message: "Submission failed. Your data is preserved — click Submit to retry."
+4. Add client-side retry with exponential backoff (3 attempts)
+5. Edge function logs submission attempts (metadata only, no patient data) for monitoring
+6. Show "Contact support" link with error code for debugging
 
 ---
 
@@ -673,7 +615,7 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 ### 25. No Integration Tests for PioneerRx Submission
 
-**Issue:** `submit-to-pioneerrx` edge function and payload mapping untested.
+**Issue:** `submit-to-pioneerrx` edge function and payload mapping untested. Especially critical since form data is not persisted — if the edge function mangles the payload, there's no stored copy to retry from.
 
 **Files affected:**
 - `supabase/functions/submit-to-pioneerrx/index.ts` (planned)
@@ -681,11 +623,12 @@ This is a pre-implementation project (architecture and planning phase complete, 
 
 **Risk:**
 - Payload format wrong when real API credentials added
-- Integration fails in production
+- Integration fails in production with no stored data to retry
 
 **Impact:**
 - Prescriptions not sent to pharmacy
 - Business model broken (pharmacy receives no data)
+- No recovery path (data only existed in client memory)
 
 **Fix approach:**
 1. Add integration test with mock PioneerRx API
@@ -729,28 +672,33 @@ This is a pre-implementation project (architecture and planning phase complete, 
 **Critical (implement before launch):**
 - #2 (Role sync)
 - #11 (PDF validation)
-- #17 (Error boundaries)
+- #17 (Error boundaries — especially important since form data not persisted)
 - #26 (Auth tests)
+- #6 (Idempotency — no server-side dedup without submissions table)
+- #13 (Rate limiting on edge function — no server-side dedup)
 
 **High (implement in Phase 1):**
 - #1 (PioneerRx real integration)
-- #4 (Rate limiting)
+- #4 (Rate limiting on PDF uploads)
 - #16 (Database indexes)
 - #24 (PDF E2E tests)
+- #25 (PioneerRx integration tests — critical since no stored data to retry)
 
 **Medium (implement in Phase 2):**
 - #3 (Extraction quality)
-- #6 (Idempotency)
-- #10 (Audit logs)
+- #10 (Form audit logs)
 - #20 (Form builder auto-save)
 
 **Low (implement post-MVP):**
 - #5 (Version management)
 - #7 (Realtime reconnection)
-- #8 (Auto-save conflicts)
 - #9 (PDF cleanup)
 - #19 (Monitoring)
 - #23 (Backup)
+
+**Removed (no longer applicable):**
+- #8 (Auto-save conflicts — no draft persistence)
+- #15 (Large schema in submissions — no submissions table)
 
 ---
 

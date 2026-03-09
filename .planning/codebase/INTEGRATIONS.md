@@ -33,7 +33,7 @@
 
 **Databases:**
 - PostgreSQL (Supabase managed)
-  - Tables: `auth.users`, `public.profiles`, `public.forms`, `public.pdf_extractions`, `public.submissions`
+  - Tables: `auth.users`, `public.profiles`, `public.forms`, `public.pdf_extractions` (no submissions table — form data is not persisted)
   - Connection: Via `@supabase/supabase-js` client
   - Client: Supabase JavaScript SDK (built-in ORM via Row Level Security)
   - Credentials: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (client), `SUPABASE_SERVICE_ROLE_KEY` (server)
@@ -70,8 +70,8 @@
 - Row-Level Security (RLS) on all tables
 - Role-based middleware in `src/middleware.ts`
 - Policies enforced at database layer:
-  - Owners: Full access to forms, pdf_extractions, all submissions, all profiles
-  - Prescribers: SELECT active forms; CRUD own submissions; SELECT own profile
+  - Owners: Full access to forms, pdf_extractions, all profiles
+  - Prescribers: SELECT active forms; SELECT own profile
 
 ## Monitoring & Observability
 
@@ -157,16 +157,16 @@
   7. Update `forms.schema` with extracted fields
 
 **Supabase Edge Function: `submit-to-pioneerrx`**
-- Invoked via Server Action from `submitSubmission`
-- Input: `{ submissionId: string }`
-- Output: Updates submission status and stores response
+- Invoked directly by client via `supabase.functions.invoke('submit-to-pioneerrx', { body })`
+- Input: `{ formData: Record<string, any>, schema: FormSchema }` (form data + schema with pioneer_mapping)
+- Output: `{ success: boolean, error?: string }` — returned directly to client (nothing stored in database)
 - Flow:
-  1. Load submission + schema snapshot
-  2. Map fields using `pioneer_mapping` configuration
+  1. Receive form data + schema from client
+  2. Map fields using `pioneer_mapping` configuration from schema
   3. Apply transforms (uppercase, lowercase, date_iso)
   4. Build payload with dot-notation key expansion
   5. POST to PioneerRx API (stub until credentials available)
-  6. Update `submissions.status` and store response in `pioneerrx_response`
+  6. Return success/failure response to client
 
 ---
 

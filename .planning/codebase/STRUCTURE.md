@@ -18,7 +18,7 @@ compound-form-manager/
 │   │   ├── (owner)/                       # Role-gated owner routes
 │   │   │   ├── layout.tsx                 # Owner sidebar + nav wrapper
 │   │   │   ├── dashboard/
-│   │   │   │   └── page.tsx               # Stats: form count, recent submissions, PioneerRx failures
+│   │   │   │   └── page.tsx               # Stats: form count, prescriber count, PioneerRx status
 │   │   │   ├── forms/
 │   │   │   │   ├── page.tsx               # Tabbed form list: Draft / Active / Archived
 │   │   │   │   ├── new/
@@ -27,14 +27,8 @@ compound-form-manager/
 │   │   │   │   │   └── page.tsx           # 3-step PDF wizard: Upload → Processing → Review & Publish
 │   │   │   │   └── [formId]/
 │   │   │   │       ├── page.tsx           # Form detail + preview
-│   │   │   │       ├── edit/
-│   │   │   │       │   └── page.tsx       # Drag-and-drop form builder
-│   │   │   │       └── submissions/
-│   │   │   │           ├── page.tsx       # Submissions list for this form (table with filters)
-│   │   │   │           └── [subId]/
-│   │   │   │               └── page.tsx   # Single submission detail + PioneerRx payload preview
-│   │   │   ├── submissions/
-│   │   │   │   └── page.tsx               # All submissions across all forms (global view)
+│   │   │   │       └── edit/
+│   │   │   │           └── page.tsx       # Drag-and-drop form builder
 │   │   │   └── prescribers/
 │   │   │       ├── page.tsx               # Prescriber list + invite by email
 │   │   │       └── [id]/
@@ -44,11 +38,7 @@ compound-form-manager/
 │   │       ├── forms/
 │   │       │   ├── page.tsx               # Browse active forms as cards
 │   │       │   └── [formId]/
-│   │       │       └── page.tsx           # Fill out + submit a form (auto-save draft every 2s)
-│   │       └── submissions/
-│   │           ├── page.tsx               # My drafts + submitted list
-│   │           └── [id]/
-│   │               └── page.tsx           # View past submission (read-only)
+│   │       │       └── page.tsx           # Fill out + submit a form (client-side only, no persistence)
 │   ├── components/
 │   │   ├── ui/                            # shadcn/ui generated components
 │   │   │   ├── button.tsx
@@ -81,7 +71,7 @@ compound-form-manager/
 │   │   │   ├── renderer/
 │   │   │   │   ├── FormRenderer.tsx       # Wrapper: react-hook-form + dynamic Zod schema
 │   │   │   │   ├── FieldRenderer.tsx      # Routes field.type → correct input component
-│   │   │   │   ├── SubmitBar.tsx          # Submit + Save Draft buttons; auto-save indicator
+│   │   │   │   ├── SubmitBar.tsx          # Submit button + validation status
 │   │   │   │   └── fields/
 │   │   │   │       ├── TextField.tsx      # Text input (with maxLength)
 │   │   │   │       ├── TextareaField.tsx  # Textarea (with rows)
@@ -94,16 +84,11 @@ compound-form-manager/
 │   │   │       ├── PdfUploader.tsx        # react-dropzone; uploads to storage bucket
 │   │   │       ├── ExtractionProgress.tsx # Supabase Realtime subscription; animated status
 │   │   │       └── FieldReviewEditor.tsx  # Wraps FormBuilder with Claude-extracted fields pre-filled
-│   │   └── submissions/
-│   │       ├── SubmissionTable.tsx        # Reusable table: submissions list with status badges
-│   │       └── SubmissionDetail.tsx       # Full submission view + PioneerRx response display
 │   ├── actions/
 │   │   ├── forms.ts                       # createForm, updateForm, publishForm, archiveForm
-│   │   ├── submissions.ts                 # saveSubmission, submitSubmission
 │   │   └── prescribers.ts                 # invitePrescriber
 │   ├── hooks/
 │   │   ├── useFormBuilder.ts              # Form builder state: fields, selectedFieldId, actions
-│   │   ├── useFormDraft.ts                # Debounced auto-save; tracks isSaving, lastSavedAt
 │   │   └── useExtractionPoller.ts         # Supabase Realtime subscription on pdf_extractions
 │   ├── lib/
 │   │   ├── supabase/
@@ -114,7 +99,7 @@ compound-form-manager/
 │   │   │   └── field-map.ts               # Enum of PioneerRx field keys; searchable list
 │   │   ├── validations/
 │   │   │   ├── form-schema.ts             # Zod schema for FormSchema + FormField validation
-│   │   │   └── submission.ts              # Function: buildSubmissionSchema(formSchema) → Zod schema
+│   │   │   └── submission.ts              # Function: buildSubmissionSchema(formSchema) → Zod schema (client-side validation only)
 │   │   └── utils.ts                       # cn() (clsx + tailwind-merge), formatDate(), etc.
 │   ├── types/
 │   │   ├── database.ts                    # Supabase-generated types (from `supabase gen types typescript`)
@@ -125,7 +110,7 @@ compound-form-manager/
 │   ├── config.toml                        # Supabase CLI config (project ID, auth settings)
 │   ├── seed.sql                           # Optional: seed test data (owners, prescribers, sample forms)
 │   ├── migrations/
-│   │   ├── 00001_initial_schema.sql       # profiles, forms, pdf_extractions, submissions tables + triggers
+│   │   ├── 00001_initial_schema.sql       # profiles, forms, pdf_extractions tables + triggers (no submissions table)
 │   │   ├── 00002_rls_policies.sql         # Row-Level Security rules for all tables
 │   │   └── 00003_storage_buckets.sql      # Create 'pdf-uploads' bucket + policies
 │   └── functions/
@@ -158,17 +143,17 @@ compound-form-manager/
 
 **`src/components/`:**
 - Purpose: Reusable React components organized by feature
-- Contains: shadcn/ui generated components (ui/), layout components, form builder/renderer, submissions table
+- Contains: shadcn/ui generated components (ui/), layout components, form builder/renderer
 - Key files: `ui/` contains Radix UI primitives; `forms/builder/` is owner-only feature; `forms/renderer/` is prescriber-facing
 
 **`src/actions/`:**
 - Purpose: Server Actions for mutations; strict server-side validation and authorization
-- Contains: Database writes (create/update/delete), external API calls via edge functions, email invites
+- Contains: Database writes (create/update/delete forms), email invites
 - Key files: All files are `'use server'` modules
 
 **`src/hooks/`:**
 - Purpose: Reusable client-side logic; state management for features
-- Contains: Form builder state (useFormBuilder), draft auto-save (useFormDraft), Realtime subscriptions (useExtractionPoller)
+- Contains: Form builder state (useFormBuilder), Realtime subscriptions (useExtractionPoller)
 - Key files: Called only by client components; may use localStorage (for offline draft recovery)
 
 **`src/lib/`:**
@@ -216,11 +201,10 @@ compound-form-manager/
 - `src/lib/validations/submission.ts`: Dynamic submission schema builder
 - `src/lib/pioneerrx/field-map.ts`: PioneerRx field key enum + search utility
 - `src/hooks/useFormBuilder.ts`: Form builder state management
-- `src/hooks/useFormDraft.ts`: Auto-save draft submissions
 - `src/components/forms/builder/FormBuilder.tsx`: 3-column drag-and-drop builder
 - `src/components/forms/renderer/FormRenderer.tsx`: Prescriber form fill + submit
 - `supabase/functions/extract-pdf-fields/index.ts`: Claude PDF extraction edge function
-- `supabase/functions/submit-to-pioneerrx/index.ts`: PioneerRx submission edge function
+- `supabase/functions/submit-to-pioneerrx/index.ts`: PioneerRx submission edge function (stateless pass-through)
 
 **Testing:**
 - Test files co-located with source (e.g., `src/lib/utils.test.ts` next to `src/lib/utils.ts`)
@@ -278,7 +262,7 @@ compound-form-manager/
 - Constants: `src/lib/constants.ts` (field types, status enums, etc.)
 
 **Hooks (custom React logic):**
-- Client-side state: `src/hooks/use[Feature].ts` (e.g., `useFormBuilder.ts`, `useFormDraft.ts`)
+- Client-side state: `src/hooks/use[Feature].ts` (e.g., `useFormBuilder.ts`)
 - Realtime subscriptions: `src/hooks/useRealtime[Entity].ts`
 - API data fetching: `src/hooks/use[Entity].ts` (if using SWR/React Query; else fetch in Server Components)
 

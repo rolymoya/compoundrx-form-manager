@@ -1,0 +1,180 @@
+Rx Intake Add
+
+Example Request Body:
+{
+   "MethodName": "RxIntakeAdd",
+   "Version": 1.0,
+   "ParameterCollection": [
+       {
+           "Name": "RequestedByEmployeeID",
+           "Value": "2005"
+       },
+       {
+           "Name": "PatientID",
+           "Value": "3f4f3284-e9a5-4210-ac92-195cc656576c"
+       },
+       {
+           "Name": "ScriptImage",
+           "Value": "YourBase64ImageStringGoesHere=="
+       },
+       {
+           "Name": "WrittenByID",
+           "Value": "489B90E8-BD23-4BF5-838B-003F0486C5A2"
+       },
+       {
+           "Name": "DateWritten",
+           "Value": "3/10/2024"
+       },
+       {
+           "Name": "OriginTypeID",
+           "Value": "2"
+       },
+       {
+           "Name": "MedicationNDC",
+           "Value": "30698006001"
+       },
+       {
+           "Name": "Quantity",
+           "Value": "30"
+       },
+       {
+           "Name": "QuantityTypeID",
+           "Value": "1"
+       },
+       {
+           "Name": "NumberOfRefillsAllowed",
+           "Value": "5"
+       },
+       {
+           "Name": "Directions",
+           "Value": "T1T QD"
+       },
+       {
+           "Name": "Icd10CodePrimary",
+           "Value": "D70.1"
+       }
+   ]
+}
+Success Response:
+StatusCode: 200
+{
+    "results": {
+        "rxID": [{
+            "rxID": "9788ab94-0a48-4be4-8aaa-205f6a081399"
+        }]
+    }
+    , "metadata": []
+}
+Method Name - RxIntakeAdd
+
+Version - 1.0
+
+POST - Used to execute method using parameter collection.
+
+https://{API URL}/api/enterprise/method/process
+
+Description -
+
+RxIntakeAdd
+
+This method will creates an Rx(aka what the prescriber has written), and it will show up in the Fill Request Queue as an Intake. It will return the RxID that it inserted in to the database. It does not create a rxtransaction(aka fill).
+
+This API method will mimic what happens in the UI when keying in the prescriber written protion of the script.
+
+Field Name	Type	Notes	Required
+PatientID	Guid	Must be a valid PatientID and already exist. Can use SearchPatient lookup.	Yes
+RequestedByEmployeeID	AnsiString(20)	This is labeled Employee ID in the PioneerRx UI	Yes
+ScriptImage	AnsiString	This must be a valid base64 encoded string. The example body you see is just an example and not a valid value.
+This will be a PDF,JPG,PNG,TIF,BMP document. We run it through a simple tool to validate it is a valid base64 encoded string.
+
+A good website for reference is:https://base64.guru/converter/encode or https://base64.guru/converter/decode or use this one for pdf, https://base64.guru/converter/decode/pdf
+
+Yes
+Acute	Int32
+0-False or 1-True, default is 0.
+
+No
+AutoRefill	Int32
+0-False or 1-True, default is 0.
+
+No
+AvailableForFillDate	DateTime		No
+CdtCode	AnsiString(10)		No
+CriticalComment	AnsiString		No
+CycleFill	Int32
+0-False or 1-True, default is 0.
+
+aka "This is a MedSync Rx".
+
+No
+DateWritten	Date		No
+DiagnosisDiseaseID	Int32	Must be valid FDB FMLDiseaseID.	No
+DiagnosisICD9Code	AnsiString(20)	Must be valid ICD9 Code.	No
+Directions	String
+If is highly recommended that you your pharmacies common sig codes here so that the Days Supply will be computed for you. If you are going to free text and do not want this to be interpreted in any way, you should inclose the directions in [] just like they would do in the UI.
+
+No
+DispenseAsWritten	Int32
+0-False or 1-True, default is 0.
+
+No
+EndDate	DateTime		No
+ExpirationDate	DateTime		No
+ForPain	Int32
+0-False or 1-True, default is 0.
+
+No
+HiddenComment	AnsiString		No
+Icd10CodePrimary	AnsiString(50)
+Must be a valid Icd10 Code.
+
+No
+Icd10CodeSecondary	AnsiString(50)
+Must be a valid Icd10 Code.
+
+No
+Icd10CodeTertiary	AnsiString(50)
+Must be a valid Icd10 Code.
+
+No
+InformationalComment	AnsiString		No
+IsPrn	Int32		No
+MedicationID	Int32	Must be a valid FDB MedicatonID.	No
+MedicationNDC	AnsiString(11)	Must be a valid NDC in your Item file. Can use ItemSearch for lookup. Must commonly, be a valid NDC that is known by FDB.	No
+NumberOfRefillsAllowed	Int32	Number of Refills Prescribed.	No
+OriginTypeID	Int32
+Valid values can be found using the method LookUpListDetailGet, LookUpListID = 55, found under Read, Other.
+
+No
+PmpTreatmentTypeID	Int32
+Valid values can be found using the method LookUpListDetailGet, LookUpListID = 57, found under Read, Other.
+
+No
+PrescribedItemID	Guid	Must be a valid ItemID and already exist. Can use ItemSearch for lookup.	No
+PrescriberOrderNumber	String(100)		No
+PrintImageHardcopyWithRxLabel	Int32
+0-False or 1-True, default is 0.
+
+No
+Quantity	Decimal	Prescribed Quantity.	No
+QuantityTypeID	Int32
+Valid values can be found using the method LookUpListDetailGet, LookUpListID = 56, found under Read, Other.
+
+No
+RenewedFromRxID	Guid
+This must be a valid RxID and already exist. It would be the RxID that this new RxID will be renewed from. This maintains the chain of renewas for an Rx.
+
+No
+RxID	Guid
+If one is not passsed in, one will be created for you and passed back in the results.
+
+No
+SaleComment	AnsiString		No
+StartDate	DateTime		No
+SupervisorID	Guid
+This is the surpervising prescriber, if needed. Must by a valid PrescriberID and already exsist. Can use PrescriberSearch for lookup.
+
+No
+TriplicateNumber	AnsiString(200)		No
+WrittenByID	Guid
+Must by a valid PrescriberID and already exsist. Can use PrescriberSearch for lookup.

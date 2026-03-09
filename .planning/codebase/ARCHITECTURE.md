@@ -9,7 +9,7 @@
 **Key Characteristics:**
 - Next.js 15 App Router with TypeScript
 - Supabase for authentication, database, storage, and serverless functions
-- Client-side form state management with react-hook-form + Zod
+- Client-side form state management with react-hook-form + Zod (no server-side submission storage)
 - Drag-and-drop form builder with @dnd-kit
 - Edge Functions for CPU-intensive tasks (PDF extraction, PioneerRx integration)
 - Role-based middleware-enforced access (owner vs prescriber)
@@ -20,7 +20,7 @@
 **Presentation (Client Components):**
 - Purpose: Render UI, capture user input, manage client-side form state
 - Location: `src/components/`
-- Contains: React components organized by feature (forms/builder, forms/renderer, forms/upload, layout, submissions)
+- Contains: React components organized by feature (forms/builder, forms/renderer, forms/upload, layout)
 - Depends on: Hooks, Server Actions, Supabase client, react-hook-form, @dnd-kit
 - Used by: Page routes in `src/app/`
 
@@ -32,17 +32,17 @@
 - Used by: Next.js router
 
 **Server Actions:**
-- Purpose: Handle mutations (create, update, submit) with server-side validation and auth checks
-- Location: `src/actions/` (forms.ts, submissions.ts, prescribers.ts)
+- Purpose: Handle mutations (create, update, publish) with server-side validation and auth checks
+- Location: `src/actions/` (forms.ts, prescribers.ts)
 - Contains: Async functions that run on server, triggered by form submissions or client events
 - Depends on: Supabase admin/service role clients, Zod validation schemas
 - Used by: Client components via form submission or direct invocation
 
 **Hooks (Client):**
 - Purpose: Encapsulate reusable client-side logic and state management
-- Location: `src/hooks/` (useFormBuilder.ts, useFormDraft.ts, useExtractionPoller.ts)
-- Contains: Custom React hooks for form builder state, draft auto-save, and Realtime subscriptions
-- Depends on: React hooks, Supabase client, localStorage (for drafts)
+- Location: `src/hooks/` (useFormBuilder.ts, useExtractionPoller.ts)
+- Contains: Custom React hooks for form builder state and Realtime subscriptions
+- Depends on: React hooks, Supabase client
 - Used by: Client components
 
 **Edge Functions (Serverless):**
@@ -60,7 +60,7 @@
 - Used by: All layers
 
 **Database:**
-- Purpose: Persistent storage for users, forms, submissions, and extraction metadata
+- Purpose: Persistent storage for users, forms, and extraction metadata (no submission data stored)
 - Location: `supabase/` (migrations, config)
 - Contains: SQL schema with Row-Level Security policies
 - Depends on: PostgreSQL (Supabase-hosted)
@@ -92,20 +92,19 @@
 8. `PioneerRxMapper.tsx` allows mapping field to PioneerRx field key + optional transform
 9. Owner saves draft or publishes → Server Action `publishForm()` sends full `fields[]` to forms.schema, sets status='active'
 
-**C: Prescriber Fill & Submit**
+**C: Prescriber Fill & Submit (No Storage)**
 
 1. Prescriber navigates to `/forms` → sees cards of all active forms
-2. Prescriber selects form → `FormRenderer.tsx` fetches form + checks for existing draft submission
-3. If draft exists: `useFormDraft` pre-fills FormRenderer inputs from `submission.data`
-4. Prescriber types into `FieldRenderer.tsx` → routes to typed input (TextField, SelectField, etc.)
-5. `useFormDraft` hook: debounced 2s auto-save → calls `saveSubmission()` Server Action with partial data
-6. Server Action: creates/updates `submissions` row with status='draft', stores data
-7. Prescriber clicks Submit → `FormRenderer` validates all fields against dynamic Zod schema built from FormSchema
-8. Validation passes: `submitSubmission()` Server Action sets status='submitted'
-9. Server Action invokes `submit-to-pioneerrx` Edge Function with submissionId
-10. Edge Function: loads submission + form_schema_snapshot → extracts values for fields with pioneer_mapping → applies transforms (uppercase, date_iso) → builds payload using dot-notation expansion → POSTs to PIONEERRX_API_URL
-11. Response stored in `submissions.pioneerrx_response` → status set to 'sent_to_pioneer' or 'pioneer_failed'
-12. Success toast shown; prescriber can view submission history in `/submissions`
+2. Prescriber selects form → `FormRenderer.tsx` fetches form schema
+3. Prescriber types into `FieldRenderer.tsx` → routes to typed input (TextField, SelectField, etc.)
+4. All form data lives in client-side react-hook-form state only (nothing persisted to database)
+5. Prescriber clicks Submit → `FormRenderer` validates all fields against dynamic Zod schema built from FormSchema
+6. Validation passes: client invokes `submit-to-pioneerrx` Edge Function directly with form data + schema
+7. Edge Function: receives form data + pioneer_mapping from schema → applies transforms (uppercase, date_iso) → builds payload using dot-notation expansion → POSTs to PIONEERRX_API_URL
+8. Edge Function returns success/failure response directly to client
+9. Success toast shown; prescriber sees confirmation. No submission history stored.
+
+**Security note:** Form submission data is never persisted to the database. Data flows directly from the client through the edge function to PioneerRx, minimizing the attack surface for sensitive patient/prescription information.
 
 **D: Prescriber Invite (Owner-initiated)**
 
@@ -120,15 +119,15 @@
 
 - **No global state library** — each feature owns its state at page/component level
 - `useFormBuilder`: local state `{ fields, selectedFieldId, isDirty }` with actions: `addField, removeField, duplicateField, updateField, reorderFields` (uses `arrayMove` from @dnd-kit/sortable)
-- `useFormDraft`: debounced save triggers `saveSubmission()` Server Action; exposes `{ isSaving, lastSavedAt, draftId }`
 - `useExtractionPoller`: Supabase Realtime subscription on `pdf_extractions` row; updates UI on status change
+- Prescriber form fill: managed entirely by react-hook-form (client-side only, no server persistence)
 - Server Components fetch initial data → pass props to Client Components → mutations via Server Actions → `revalidatePath()` refreshes server state
 
 ## Key Abstractions
 
 **FormSchema:**
 - Purpose: Declarative, JSON-serializable form definition that drives both rendering and PioneerRx mapping
-- Examples: Stored in `forms.schema` JSONB column; cached in `submissions.form_schema_snapshot` for audit trail
+- Examples: Stored in `forms.schema` JSONB column
 - Pattern:
   ```typescript
   interface FormSchema {
@@ -158,11 +157,6 @@
 - Purpose: Centralized state management for drag-and-drop form construction
 - Examples: `src/hooks/useFormBuilder.ts`
 - Pattern: Returns `{ fields, selectedFieldId, isDirty, addField, removeField, updateField, reorderFields }` via `useReducer`
-
-**FormDraft Hook:**
-- Purpose: Auto-save form submission drafts with debouncing
-- Examples: `src/hooks/useFormDraft.ts`
-- Pattern: Watches submission data → debounced 2s → triggers `saveSubmission()` Server Action → tracks save state
 
 **Zod Schemas:**
 - Purpose: Runtime validation for forms, submissions, and external data
@@ -199,7 +193,7 @@
 **`src/app/(prescriber)/forms/[formId]/page.tsx`:**
 - Location: `src/app/(prescriber)/forms/[formId]/page.tsx`
 - Triggers: Prescriber selects a form to fill
-- Responsibilities: Fetches active form + checks for existing draft submission; renders `FormRenderer.tsx` with auto-save via `useFormDraft`
+- Responsibilities: Fetches active form schema; renders `FormRenderer.tsx` with client-side-only state (no server persistence)
 
 **`supabase/functions/extract-pdf-fields/index.ts`:**
 - Location: `supabase/functions/extract-pdf-fields/index.ts`
@@ -208,8 +202,8 @@
 
 **`supabase/functions/submit-to-pioneerrx/index.ts`:**
 - Location: `supabase/functions/submit-to-pioneerrx/index.ts`
-- Triggers: Called by Server Action after submission created
-- Responsibilities: Loads submission + form schema → maps fields to PioneerRx fields → applies transforms → POSTs to external API → stores response
+- Triggers: Called directly by client on form submit
+- Responsibilities: Receives form data + schema → maps fields to PioneerRx fields → applies transforms → POSTs to external API → returns result (no database storage)
 
 ## Error Handling
 
@@ -218,7 +212,7 @@
 **Patterns:**
 - **Client-side validation:** Zod schemas validate form data before submission; error messages shown in toast notifications
 - **Server-side validation:** Server Actions validate again before database write; return error objects or throw `new Error()`
-- **Edge Function errors:** Try-catch wraps external API calls (Claude, PioneerRx); update submission `status='pioneer_failed'` + store error response
+- **Edge Function errors:** Try-catch wraps external API calls (Claude, PioneerRx); return error response directly to client
 - **Database constraints:** SQL CHECK constraints enforce enum values (form status, submission status, field types)
 - **RLS policy violations:** Supabase returns auth errors if prescriber attempts to access another user's data
 - **UI feedback:** Toast notifications for success/error; loading skeletons during async operations; error boundaries on routes
@@ -241,7 +235,7 @@
 - Supabase managed auth (magic-link or email+password)
 - JWT stored in secure HTTP-only cookie (set by `auth/callback/route.ts`)
 - Role embedded in JWT `user_metadata.role` — middleware reads without extra DB query
-- RLS policies on all tables: owners see all; prescribers see only own submissions + active forms
+- RLS policies on all tables: owners see all forms/extractions; prescribers see only active forms
 - Session refresh: middleware calls `refreshSession()` on every request to rotate cookie before expiry
 
 ---
