@@ -46,7 +46,12 @@ Plans:
   4. Visiting an owner-only route as a prescriber (or logged-out user) redirects to the correct page
   5. Refreshing the browser does not log the user out
   6. Company receives an email notification with prescriber and pharmacy details upon registration
-**Plans**: TBD
+**Plans:** 4 plans
+Plans:
+- [ ] 02-01-PLAN.md — Auth foundation: migration, admin client, validation schemas, auth actions
+- [ ] 02-02-PLAN.md — Login/signup pages, auth confirm route, prescriber invite action
+- [ ] 02-03-PLAN.md — Prescriber registration page and company notification edge function
+- [ ] 02-04-PLAN.md — Role-based middleware and route group layouts with verification
 
 ### Phase 3: Form Builder
 **Goal**: Owners can create, configure, and publish forms using a drag-and-drop builder with field mapping to PioneerRx, gated by a publish validation check.
@@ -104,7 +109,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-09 |
-| 2. Authentication | 0/TBD | Not started | - |
+| 2. Authentication | 0/4 | Not started | - |
 | 3. Form Builder | 0/TBD | Not started | - |
 | 4. PDF Extraction | 0/TBD | Not started | - |
 | 5. Prescriber Form Fill | 0/TBD | Not started | - |
