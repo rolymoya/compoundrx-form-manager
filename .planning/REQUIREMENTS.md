@@ -9,7 +9,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Foundation
 
-- [ ] **FOUND-01**: Project bootstrapped with Next.js 15, Supabase, shadcn/ui, TypeScript, and all dependencies
+- [x] **FOUND-01**: Project bootstrapped with Next.js 15, Supabase, shadcn/ui, TypeScript, and all dependencies
 - [ ] **FOUND-02**: Supabase schema created with profiles, forms, pdf_extractions tables (no submissions table)
 - [ ] **FOUND-03**: Row-Level Security policies enforce owner vs prescriber access at database layer
 - [ ] **FOUND-04**: Storage bucket for PDF uploads with owner-only access policy
@@ -116,7 +116,7 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Phase 1 | Pending |
+| FOUND-01 | Phase 1 | Complete |
 | FOUND-02 | Phase 1 | Pending |
 | FOUND-03 | Phase 1 | Pending |
 | FOUND-04 | Phase 1 | Pending |
