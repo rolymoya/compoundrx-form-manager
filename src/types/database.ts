@@ -140,6 +140,8 @@ export type Database = {
           id: string
           is_active: boolean
           npi_number: string | null
+          pharmacy_address: string | null
+          pharmacy_name: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
@@ -152,6 +154,8 @@ export type Database = {
           id: string
           is_active?: boolean
           npi_number?: string | null
+          pharmacy_address?: string | null
+          pharmacy_name?: string | null
           phone?: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -164,6 +168,8 @@ export type Database = {
           id?: string
           is_active?: boolean
           npi_number?: string | null
+          pharmacy_address?: string | null
+          pharmacy_name?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
