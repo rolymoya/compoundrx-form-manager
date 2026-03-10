@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 2 of 6 (Authentication)
-Plan: 2 of 4 in current phase (2 complete)
+Plan: 3 of 4 in current phase (3 complete)
 Status: In Progress
-Last activity: 2026-03-09 — Completed 02-02-PLAN.md (Auth UI & Invite Flow)
+Last activity: 2026-03-09 — Completed 02-03-PLAN.md (Registration & Notification)
 
-Progress: [█████░░░░░] 50% (Phase 2)
+Progress: [███████░░░] 75% (Phase 2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 5min
-- Total execution time: 0.3 hours
+- Total execution time: 0.4 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 2 | 11min | 5.5min |
-| 02-authentication | 2 | 8min | 4min |
+| 02-authentication | 3 | 12min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (4min), 01-02 (7min), 02-01 (4min), 02-02 (4min)
+- Last 5 plans: 01-02 (7min), 02-01 (4min), 02-02 (4min), 02-03 (4min)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -54,6 +54,9 @@ Recent decisions affecting current work:
 - [02-01]: NPI validation uses regex for digits-only plus exact length(10) constraint
 - [02-02]: Used useActionState (React 19) for server action integration in auth pages
 - [02-02]: Auth confirm route uses verifyOtp (not exchangeCodeForSession) for invite token handling
+- [02-03]: Edge function uses fetch() to Resend REST API (no npm package) since Deno runtime
+- [02-03]: Notification failure is non-blocking -- console.error only, registration still succeeds
+- [02-03]: Excluded supabase/functions from tsconfig.json for Deno/Node type isolation
 
 ### Pending Todos
 
@@ -67,5 +70,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-09
-Stopped at: Completed 02-02-PLAN.md (Auth UI & Invite Flow) — ready for 02-03
+Stopped at: Completed 02-03-PLAN.md (Registration & Notification) — ready for 02-04
 Resume file: None

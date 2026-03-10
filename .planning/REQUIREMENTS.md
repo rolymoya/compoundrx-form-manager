@@ -22,7 +22,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **AUTH-04**: Middleware enforces role-based route access (owner routes blocked for prescribers, vice versa)
 - [x] **AUTH-05**: User session persists across browser refresh via secure HTTP-only cookie
 - [x] **AUTH-06**: handle_new_user trigger creates profiles row with correct role on first login
-- [ ] **AUTH-07**: On prescriber registration completion, an email notification with prescriber and pharmacy details is sent to the company via edge function
+- [x] **AUTH-07**: On prescriber registration completion, an email notification with prescriber and pharmacy details is sent to the company via edge function
 
 ### Form Builder
 
@@ -127,7 +127,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | AUTH-04 | Phase 2 | Pending |
 | AUTH-05 | Phase 2 | Complete |
 | AUTH-06 | Phase 2 | Complete |
-| AUTH-07 | Phase 2 | Pending |
+| AUTH-07 | Phase 2 | Complete |
 | BLDR-01 | Phase 3 | Pending |
 | BLDR-02 | Phase 3 | Pending |
 | BLDR-03 | Phase 3 | Pending |
