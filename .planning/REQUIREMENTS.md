@@ -17,8 +17,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Authentication
 
 - [x] **AUTH-01**: Owner can sign up and log in with email and password
-- [ ] **AUTH-02**: Owner can invite prescriber by email (magic-link via Supabase)
-- [ ] **AUTH-03**: Prescriber clicks magic-link and lands on a registration page where they create an email/password login and provide pharmacy info (pharmacy name, address, phone, NPI number)
+- [x] **AUTH-02**: Owner can invite prescriber by email (magic-link via Supabase)
+- [x] **AUTH-03**: Prescriber clicks magic-link and lands on a registration page where they create an email/password login and provide pharmacy info (pharmacy name, address, phone, NPI number)
 - [ ] **AUTH-04**: Middleware enforces role-based route access (owner routes blocked for prescribers, vice versa)
 - [x] **AUTH-05**: User session persists across browser refresh via secure HTTP-only cookie
 - [x] **AUTH-06**: handle_new_user trigger creates profiles row with correct role on first login
@@ -122,8 +122,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | FOUND-03 | Phase 1 | Complete |
 | FOUND-04 | Phase 1 | Complete |
 | AUTH-01 | Phase 2 | Complete |
-| AUTH-02 | Phase 2 | Pending |
-| AUTH-03 | Phase 2 | Pending |
+| AUTH-02 | Phase 2 | Complete |
+| AUTH-03 | Phase 2 | Complete |
 | AUTH-04 | Phase 2 | Pending |
 | AUTH-05 | Phase 2 | Complete |
 | AUTH-06 | Phase 2 | Complete |

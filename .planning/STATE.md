@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 2 of 6 (Authentication)
-Plan: 1 of 4 in current phase (1 complete)
+Plan: 2 of 4 in current phase (2 complete)
 Status: In Progress
-Last activity: 2026-03-09 — Completed 02-01-PLAN.md (Auth Foundation)
+Last activity: 2026-03-09 — Completed 02-02-PLAN.md (Auth UI & Invite Flow)
 
-Progress: [██░░░░░░░░] 25% (Phase 2)
+Progress: [█████░░░░░] 50% (Phase 2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 5min
-- Total execution time: 0.25 hours
+- Total execution time: 0.3 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 2 | 11min | 5.5min |
-| 02-authentication | 1 | 4min | 4min |
+| 02-authentication | 2 | 8min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (4min), 01-02 (7min), 02-01 (4min)
+- Last 5 plans: 01-01 (4min), 01-02 (7min), 02-01 (4min), 02-02 (4min)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -52,6 +52,8 @@ Recent decisions affecting current work:
 - [01-02]: RLS initPlan caching pattern established: wrap auth.uid() and current_user_role() in (SELECT ...) subqueries
 - [02-01]: Used Zod 4 .issues (not .errors) for validation error extraction -- API change from Zod 3
 - [02-01]: NPI validation uses regex for digits-only plus exact length(10) constraint
+- [02-02]: Used useActionState (React 19) for server action integration in auth pages
+- [02-02]: Auth confirm route uses verifyOtp (not exchangeCodeForSession) for invite token handling
 
 ### Pending Todos
 
@@ -65,5 +67,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-09
-Stopped at: Completed 02-01-PLAN.md (Auth Foundation) — ready for 02-02
+Stopped at: Completed 02-02-PLAN.md (Auth UI & Invite Flow) — ready for 02-03
 Resume file: None
