@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 2 of 6 (Authentication)
-Plan: 3 of 4 in current phase (3 complete)
-Status: In Progress
-Last activity: 2026-03-09 — Completed 02-03-PLAN.md (Registration & Notification)
+Plan: 4 of 4 in current phase (4 complete)
+Status: Phase Complete
+Last activity: 2026-03-09 — Completed 02-04-PLAN.md (Role-Based Middleware Routing)
 
-Progress: [███████░░░] 75% (Phase 2)
+Progress: [██████████] 100% (Phase 2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
+- Total plans completed: 6
 - Average duration: 5min
-- Total execution time: 0.4 hours
+- Total execution time: 0.6 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 2 | 11min | 5.5min |
-| 02-authentication | 3 | 12min | 4min |
+| 02-authentication | 4 | 24min | 6min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (7min), 02-01 (4min), 02-02 (4min), 02-03 (4min)
+- Last 5 plans: 01-02 (7min), 02-01 (4min), 02-02 (4min), 02-03 (4min), 02-04 (12min)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -57,6 +57,8 @@ Recent decisions affecting current work:
 - [02-03]: Edge function uses fetch() to Resend REST API (no npm package) since Deno runtime
 - [02-03]: Notification failure is non-blocking -- console.error only, registration still succeeds
 - [02-03]: Excluded supabase/functions from tsconfig.json for Deno/Node type isolation
+- [02-04]: Role read from user_metadata (no DB query per request); RLS provides real security
+- [02-04]: Custom invite email template to bypass Supabase verify endpoint and send token_hash directly to app
 
 ### Pending Todos
 
@@ -70,5 +72,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-09
-Stopped at: Completed 02-03-PLAN.md (Registration & Notification) — ready for 02-04
+Stopped at: Completed 02-04-PLAN.md (Role-Based Middleware Routing) — Phase 2 complete, ready for Phase 3
 Resume file: None

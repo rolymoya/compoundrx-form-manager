@@ -13,7 +13,7 @@ Six phases that progress from infrastructure to a fully integrated prescriber po
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Supabase schema, RLS, storage bucket, and project bootstrap *(completed 2026-03-09)*
-- [ ] **Phase 2: Authentication** - Owner and prescriber auth with role-based access control
+- [x] **Phase 2: Authentication** - Owner and prescriber auth with role-based access control (completed 2026-03-10)
 - [ ] **Phase 3: Form Builder** - Drag-and-drop form builder with PioneerRx field mapping and publish gate
 - [ ] **Phase 4: PDF Extraction** - Claude-powered PDF-to-form extraction with mandatory owner review
 - [ ] **Phase 5: Prescriber Form Fill** - Prescriber fills and submits forms; PioneerRx submission stubbed
@@ -46,7 +46,7 @@ Plans:
   4. Visiting an owner-only route as a prescriber (or logged-out user) redirects to the correct page
   5. Refreshing the browser does not log the user out
   6. Company receives an email notification with prescriber and pharmacy details upon registration
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 Plans:
 - [ ] 02-01-PLAN.md — Auth foundation: migration, admin client, validation schemas, auth actions
 - [ ] 02-02-PLAN.md — Login/signup pages, auth confirm route, prescriber invite action
@@ -109,7 +109,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-03-09 |
-| 2. Authentication | 0/4 | Not started | - |
+| 2. Authentication | 4/4 | Complete   | 2026-03-10 |
 | 3. Form Builder | 0/TBD | Not started | - |
 | 4. PDF Extraction | 0/TBD | Not started | - |
 | 5. Prescriber Form Fill | 0/TBD | Not started | - |
